@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phiếu Học Tập - Hoạt động Vận dụng 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: 'Nunito', sans-serif; background: #dbeafe; min-height: 100vh; }
+
+/* ── Shell UI ── */
+.shell {
+  background: linear-gradient(135deg, #1e3a5f 0%, #1d4ed8 100%);
+  padding: 20px 24px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 4px 20px rgba(29,78,216,0.4);
+}
+.shell-title { font-family: 'Baloo 2', sans-serif; font-size: 20px; font-weight: 800; color: #fff; }
+.shell-sub { font-size: 12px; color: rgba(255,255,255,0.65); font-weight: 600; margin-top: 2px; }
+
+/* Tab bar */
+.tab-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab-btn {
+  padding: 8px 16px; border-radius: 50px; border: 2px solid transparent;
+  cursor: pointer; font-family: 'Nunito', sans-serif; font-size: 13px;
+  font-weight: 800; transition: all 0.2s; background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.75);
+}
+.tab-btn:hover { background: rgba(255,255,255,0.22); color: white; }
+.tab-btn.active { background: white; color: #1d4ed8; border-color: white; }
+
+/* Download button */
+.btn-dl {
+  background: linear-gradient(135deg, #ffd700, #f59e0b);
+  color: #1a1000; border: none; border-radius: 50px;
+  padding: 10px 22px; font-size: 13.5px; font-weight: 900;
+  cursor: pointer; font-family: 'Nunito', sans-serif;
+  box-shadow: 0 4px 16px rgba(245,158,11,0.45);
+  transition: all 0.2s; display: flex; align-items: center; gap: 7px;
+  white-space: nowrap;
+}
+.btn-dl:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,158,11,0.55); }
+.btn-dl:active { transform: translateY(0); }
+.btn-dl.loading { opacity: 0.7; cursor: not-allowed; }
+
+/* ── Page area ── */
+.page-area { display: flex; justify-content: center; padding: 28px 20px 48px; }
+
+/* ── A4 Page ── */
+.a4 {
+  width: 210mm;
+  background: white;
+  box-shadow: 0 12px 48px rgba(0,0,0,0.2);
+  overflow: hidden;
+  font-family: 'Nunito', sans-serif;
+}
+
+/* ── Background grid (giống ảnh mẫu) ── */
+.a4-inner {
+  background-color: white;
+  background-image:
+    linear-gradient(rgba(191,219,254,0.4) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(191,219,254,0.4) 1px, transparent 1px);
+  background-size: 14px 14px;
+  padding: 28px 32px 32px;
+  min-height: 185mm;
+  position: relative;
+}
+
+/* ── Header PHIẾU HỌC TẬP ── */
+.pht-header {
+  border: 2.5px solid #3b82f6;
+  border-radius: 14px;
+  background: #eff6ff;
+  text-align: center;
+  padding: 10px 24px;
+  margin-bottom: 20px;
+}
+.pht-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 26px; font-weight: 800;
+  color: #1d4ed8; letter-spacing: 3px;
+}
+.pht-subtitle { font-size: 13px; color: #3b82f6; font-weight: 700; margin-top: 2px; }
+
+/* ── Info row ── */
+.info-row {
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  gap: 10px; align-items: center; margin-bottom: 18px;
+}
+.info-field { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.info-label { font-weight: 800; color: #1d4ed8; white-space: nowrap; }
+.info-line { flex: 1; border-bottom: 1.5px solid #93c5fd; min-width: 60px; height: 18px; }
+.sit-badges { display: flex; gap: 8px; justify-content: center; align-items: center; }
+.sit-label { font-size: 12px; font-weight: 800; color: #6b7280; }
+.sit-badge {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 2px solid #93c5fd; display: flex; align-items: center;
+  justify-content: center; font-size: 13px; font-weight: 900;
+  color: #3b82f6; background: #eff6ff; cursor: pointer;
+  transition: all 0.15s;
+}
+.sit-badge.active { background: #1d4ed8; border-color: #1d4ed8; color: white; }
+
+/* ── Main table ── */
+.pht-table {
+  width: 100%; border-collapse: collapse;
+  border: 2.5px solid #3b82f6; border-radius: 12px; overflow: hidden;
+}
+.pht-table th {
+  background: #bfdbfe;
+  padding: 9px 14px; text-align: center;
+  font-size: 13px; font-weight: 800; color: #1d4ed8;
+  border: 1.5px dashed #60a5fa;
+}
+.pht-table td {
+  border: 1.5px dashed #60a5fa;
+  padding: 0; vertical-align: middle;
+}
+.ytf-cell {
+  background: #dbeafe;
+  padding: 10px 14px; text-align: center;
+  font-size: 13px; font-weight: 800; color: #1e40af;
+  width: 30%;
+}
+.ytf-cell.alt { background: #eff6ff; }
+.tkht-cell {
+  width: 20%; padding: 8px;
+  background: white;
+}
+.tkht-cell textarea {
+  width: 100%; border: none; outline: none; resize: none;
+  font-family: 'Nunito', sans-serif; font-size: 12.5px;
+  color: #374151; background: transparent; min-height: 40px;
+  line-height: 1.5;
+}
+.lydo-cell {
+  width: 50%; padding: 8px;
+  background: white;
+}
+.lydo-cell textarea {
+  width: 100%; border: none; outline: none; resize: none;
+  font-family: 'Nunito', sans-serif; font-size: 12.5px;
+  color: #374151; background: transparent; min-height: 40px;
+  line-height: 1.5;
+}
+
+/* ── Footer decoration ── */
+.a4-footer {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-top: 12px; padding-top: 10px;
+  border-top: 1.5px dashed #bfdbfe;
+}
+.footer-text { font-size: 10.5px; color: #93c5fd; font-style: italic; }
+.flower { font-size: 24px; filter: hue-rotate(200deg); }
+
+/* ── Situation tabs (hidden) ── */
+.sit-content { display: none; }
+.sit-content.active { display: block; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  background: #1d4ed8; color: white; padding: 12px 28px;
+  border-radius: 50px; font-size: 14px; font-weight: 700;
+  opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+
+@media (max-width: 640px) {
+  .a4 { width: 100%; }
+  .shell { flex-direction: column; }
+}
+
+@media print {
+  .shell { display: none !important; }
+  body { background: white !important; }
+  .page-area { padding: 0 !important; }
+  .a4 { box-shadow: none !important; width: 100% !important; }
+  .sit-content { display: none !important; }
+  .sit-content.print-me { display: block !important; }
+  textarea { border: none !important; outline: none !important; }
+  @page { margin: 1cm; size: A4 landscape; }
+}
+</style>
+</head>
+<body>
+
+<!-- Shell UI -->
+<div class="shell">
+  <div class="shell-left">
+    <div class="shell-title">📋 Phiếu Học Tập – Vận dụng 2</div>
+    <div class="shell-sub">Thành công hay thất bại? · Lớp 8 · Nhà Kinh Doanh Trẻ</div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchSit(1)">🥤 Tình huống 1</button>
+    <button class="tab-btn" onclick="switchSit(2)">🎂 Tình huống 2</button>
+    <button class="tab-btn" onclick="switchSit(3)">🌿 Tình huống 3</button>
+    <button class="tab-btn" onclick="switchSit(4)">🧋 Tình huống 4</button>
+  </div>
+  <button class="btn-dl" id="btn-dl" onclick="printForm()">
+    🖨️ In / Xuất PDF
+  </button>
+</div>
+
+<!-- Page Area -->
+<div class="page-area">
+  <div class="a4" id="a4-page">
+    <div class="a4-inner">
+
+      <!-- Header -->
+      <div class="pht-header">
+        <div class="pht-title">PHIẾU HỌC TẬP</div>
+        <div class="pht-subtitle">Hoạt động Vận dụng 2 – "Thành công hay thất bại?"</div>
+      </div>
+
+      <!-- Info row -->
+      <div class="info-row">
+        <div class="info-field">
+          <span class="info-label">Tên nhóm:</span>
+          <div class="info-line"></div>
+        </div>
+        <div class="sit-badges">
+          <span class="sit-label">Tình huống:</span>
+          <div class="sit-badge active" id="badge-1" onclick="switchSit(1)">1</div>
+          <div class="sit-badge" id="badge-2" onclick="switchSit(2)">2</div>
+          <div class="sit-badge" id="badge-3" onclick="switchSit(3)">3</div>
+          <div class="sit-badge" id="badge-4" onclick="switchSit(4)">4</div>
+        </div>
+        <div class="info-field" style="justify-content:flex-end">
+          <span class="info-label">Ngày:</span>
+          <div class="info-line" style="max-width:120px"></div>
+        </div>
+      </div>
+
+      <!-- TH1 -->
+      <div class="sit-content active" id="sit-1">
+        <table class="pht-table">
+          <thead>
+            <tr>
+              <th style="width:30%">Yếu tố ảnh hưởng</th>
+              <th style="width:20%">Tính khả thi</th>
+              <th style="width:50%">Lý do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="ytf-cell">Nhu cầu thị trường</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell alt">Mục tiêu</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell">Ý tưởng</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell alt">Sản phẩm</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell">Người tham gia</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell alt">Nguồn vốn</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell">Cách tiếp thị và quảng cáo</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TH2 -->
+      <div class="sit-content" id="sit-2">
+        <table class="pht-table">
+          <thead>
+            <tr>
+              <th style="width:30%">Yếu tố ảnh hưởng</th>
+              <th style="width:20%">Tính khả thi</th>
+              <th style="width:50%">Lý do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="ytf-cell">Nhu cầu thị trường</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell alt">Mục tiêu</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell">Ý tưởng</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell alt">Sản phẩm</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell">Người tham gia</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell alt">Nguồn vốn</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell">Cách tiếp thị và quảng cáo</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TH3 -->
+      <div class="sit-content" id="sit-3">
+        <table class="pht-table">
+          <thead>
+            <tr>
+              <th style="width:30%">Yếu tố ảnh hưởng</th>
+              <th style="width:20%">Tính khả thi</th>
+              <th style="width:50%">Lý do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="ytf-cell">Nhu cầu thị trường</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell alt">Mục tiêu</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell">Ý tưởng</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell alt">Sản phẩm</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell">Người tham gia</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell alt">Nguồn vốn</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell">Cách tiếp thị và quảng cáo</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TH4 -->
+      <div class="sit-content" id="sit-4">
+        <table class="pht-table">
+          <thead>
+            <tr>
+              <th style="width:30%">Yếu tố ảnh hưởng</th>
+              <th style="width:20%">Tính khả thi</th>
+              <th style="width:50%">Lý do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="ytf-cell">Nhu cầu thị trường</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell alt">Mục tiêu</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell">Ý tưởng</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell alt">Sản phẩm</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell">Người tham gia</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell alt">Nguồn vốn</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+            <tr><td class="ytf-cell">Cách tiếp thị và quảng cáo</td><td class="tkht-cell"><textarea rows="2"></textarea></td><td class="lydo-cell"><textarea rows="2"></textarea></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer -->
+      <div class="a4-footer">
+        <div class="footer-text">Hoạt động trải nghiệm, hướng nghiệp · Lớp 8 · Nhà Kinh Doanh Trẻ</div>
+        <div class="flower">🌸</div>
+      </div>
+
+    </div><!-- end a4-inner -->
+  </div><!-- end a4 -->
+</div><!-- end page-area -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+const sitNames = {
+  1: "TH1_QuanNuocEp",
+  2: "TH2_TiemBanh",
+  3: "TH3_CayCanhTuThien",
+  4: "TH4_QuanTraSua"
+};
+const sitLabels = {
+  1: "🥤 Tình huống 1 – Quán nước ép",
+  2: "🎂 Tình huống 2 – Tiệm bánh mini",
+  3: "🌿 Tình huống 3 – Cây cảnh từ thiện",
+  4: "🧋 Tình huống 4 – Quán trà sữa"
+};
+
+let currentSit = 1;
+
+function switchSit(n) {
+  // Hide all
+  [1,2,3,4].forEach(i => {
+    document.getElementById('sit-'+i).classList.remove('active');
+    document.getElementById('badge-'+i).classList.remove('active');
+    document.querySelectorAll('.tab-btn')[i-1].classList.remove('active');
+  });
+  // Show selected
+  document.getElementById('sit-'+n).classList.add('active');
+  document.getElementById('badge-'+n).classList.add('active');
+  document.querySelectorAll('.tab-btn')[n-1].classList.add('active');
+  currentSit = n;
+}
+
+function printForm() {
+  // Đánh dấu tab đang hiện để @media print hiển thị đúng
+  [1,2,3,4].forEach(i => {
+    document.getElementById('sit-'+i).classList.remove('print-me');
+  });
+  document.getElementById('sit-'+currentSit).classList.add('print-me');
+  window.print();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
